@@ -1,0 +1,26 @@
+# Secrets: never commit API keys
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Local caches, generated emails, runtime database
+.cache/
+outbox/*.md
+data/runtime/
+reports/_agent_eval_outbox/
+
+# Local notes and archives (not published)
+docs_zh/
+reports/archive_prompt_v1/
+*.zip
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

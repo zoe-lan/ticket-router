@@ -1,0 +1,109 @@
+# A synthetic support team (fictional people, example.com addresses).
+#
+# skills: the team's "skill matrix", 0..1 per category (see src/ticket_router/taxonomy.py).
+#         Categories not listed default to 0.1 ("can read the docs, not an expert").
+# max_concurrent: how many tickets the engineer actively works on in parallel.
+# learning_goals: (v3) categories the engineer wants to grow in; they get low-risk practice tickets.
+# speed: HIDDEN ground truth used only by the simulator (1.0 = average, lower = faster).
+#        The router never reads it; it learns speed from observed handling times.
+#
+# Two generalists (Jason, Grace) are good at many areas; Mei speaks only Chinese and
+# David / Arjun only English, so the language rule matters. Under the naive
+# "always give it to the best expert" rule, whoever is top for a busy category gets
+# buried in tickets. The v1 report shows who.
+
+engineers:
+  - id: e01
+    name: Lina Zhou
+    email: lina.zhou@example.com
+    languages: [zh, en]
+    max_concurrent: 3
+    speed: 1.00
+    skills: {identity_access: 0.90, email_delivery: 0.80, billing_license: 0.50}
+
+  - id: e02
+    name: Kevin Wang
+    email: kevin.wang@example.com
+    languages: [zh, en]
+    max_concurrent: 3
+    speed: 0.90
+    skills: {network_connectivity: 0.90, performance_crash: 0.60, api_integration: 0.40}
+
+  - id: e03
+    name: Mei Lin
+    email: mei.lin@example.com
+    languages: [zh]
+    max_concurrent: 3
+    speed: 1.10
+    learning_goals: [identity_access]
+    skills: {file_sync_storage: 0.90, email_delivery: 0.60, identity_access: 0.50}
+
+  - id: e04
+    name: David Smith
+    email: david.smith@example.com
+    languages: [en]
+    max_concurrent: 3
+    speed: 0.95
+    learning_goals: [performance_crash]
+    skills: {data_database: 0.90, api_integration: 0.80, performance_crash: 0.50}
+
+  - id: e05
+    name: Jason Li
+    email: jason.li@example.com
+    languages: [zh, en]
+    max_concurrent: 4
+    speed: 0.85
+    skills:
+      identity_access: 0.85
+      network_connectivity: 0.80
+      performance_crash: 0.85
+      data_database: 0.70
+      api_integration: 0.70
+
+  - id: e06
+    name: Sophie Chen
+    email: sophie.chen@example.com
+    languages: [zh, en]
+    max_concurrent: 3
+    speed: 1.00
+    learning_goals: [file_sync_storage]
+    skills: {billing_license: 0.95, identity_access: 0.60, file_sync_storage: 0.50}
+
+  - id: e07
+    name: Arjun Patel
+    email: arjun.patel@example.com
+    languages: [en]
+    max_concurrent: 3
+    speed: 1.05
+    skills: {api_integration: 0.90, network_connectivity: 0.60, data_database: 0.50}
+
+  - id: e08
+    name: Yuki Tan
+    email: yuki.tan@example.com
+    languages: [zh, en]
+    max_concurrent: 3
+    speed: 1.00
+    learning_goals: [identity_access]
+    skills: {email_delivery: 0.90, file_sync_storage: 0.70, identity_access: 0.50}
+
+  - id: e09
+    name: Hao Zhang
+    email: hao.zhang@example.com
+    languages: [zh, en]
+    max_concurrent: 3
+    speed: 1.15
+    learning_goals: [network_connectivity]
+    skills: {performance_crash: 0.90, file_sync_storage: 0.60, network_connectivity: 0.50}
+
+  - id: e10
+    name: Grace Liu
+    email: grace.liu@example.com
+    languages: [zh, en]
+    max_concurrent: 4
+    speed: 0.90
+    skills:
+      email_delivery: 0.80
+      file_sync_storage: 0.80
+      billing_license: 0.80
+      identity_access: 0.75
+      data_database: 0.60

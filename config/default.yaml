@@ -1,0 +1,103 @@
+# All tunable numbers live here, not in code, so a TA (or you in an interview demo)
+# can change behaviour without touching Python.
+
+scoring:
+  weights:            # relative importance; they are normalised to sum to 1
+    skill: 0.40       # skill-matrix match for the ticket category
+    wait: 0.30        # how soon they can start, relative to the SLA
+    fairness: 0.15    # spread work evenly over the last 2 working days
+    continuity: 0.15  # served this customer recently (already has context)
+    speed: 0.0        # historically faster than the team (off by default: see docs/design-decisions.md)
+  constraints:
+    min_skill: 0.30         # below this you are not allowed to take the ticket...
+    min_skill_sev_a: 0.60   # ...and urgent (Sev A) tickets need a real expert
+    max_wait_sla_fraction: 1.0  # exclude people who could not start within the SLA
+    require_language: true
+  confidence:
+    min_top_score: 0.55     # below this, flag for TA review
+    min_margin: 0.0         # set > 0 to also flag near-ties between #1 and #2
+
+simulation:
+  days: 10                  # working days (1 day = 480 working minutes)
+  tickets_per_day: 90
+  seeds: 10                 # repeat each experiment with 10 random seeds
+  oof_probability: 0.08     # chance an engineer is out of office on a given day
+  n_customers: 150
+  customer_zipf: 1.1        # a few customers raise many tickets
+  complexity_sigma: 0.35    # spread of hidden ticket complexity (lognormal)
+  noise_sigma: 0.25         # extra randomness in handling time (lognormal)
+  escalation_base_probability: 0.03 # even an expert hands on ~3% of tickets (e.g. needs another team)
+  escalation_skill_threshold: 0.40  # below this skill, the chance of giving up rises sharply
+  escalation_max_probability: 0.80  # chance of giving up at skill 0
+  ta_triage_minutes: 30     # delay when the category is unknown and a TA must classify
+  category_mix:
+    identity_access: 0.20
+    email_delivery: 0.18
+    network_connectivity: 0.12
+    file_sync_storage: 0.12
+    billing_license: 0.10
+    performance_crash: 0.12
+    data_database: 0.08
+    api_integration: 0.08
+  severity_mix: {A: 0.10, B: 0.35, C: 0.55}
+  language_mix: {zh: 0.55, en: 0.45}
+
+experiments:
+  load_levels: [70, 90, 110]   # tickets per day for the load sweep
+  weight_variants:             # for the sensitivity analysis
+    default:      {skill: 0.40, wait: 0.30, fairness: 0.15, continuity: 0.15, speed: 0.0}
+    skill_heavy:  {skill: 0.70, wait: 0.15, fairness: 0.05, continuity: 0.10, speed: 0.0}
+    wait_heavy:   {skill: 0.20, wait: 0.60, fairness: 0.10, continuity: 0.10, speed: 0.0}
+    no_fairness:  {skill: 0.45, wait: 0.35, fairness: 0.0,  continuity: 0.20, speed: 0.0}
+    speed_heavy:  {skill: 0.35, wait: 0.25, fairness: 0.0,  continuity: 0.10, speed: 0.30}
+
+# ----------------------------------------------------------------------------- LLM
+llm:
+  models:                       # model IDs live here and nowhere else
+    anthropic: claude-haiku-5-5
+    openai: gpt-5.4-mini
+  agent_model: claude-haiku-5-5 # v3 exception agent; a larger model gives stronger reasoning
+  agent_max_steps: 8            # tool calls the agent may make before it must propose
+
+# ----------------------------------------------------------------------------- v3
+# Expected-cost engine. Every number is in WORKING MINUTES, so different
+# dimensions can be added together. See docs/routing-engine.md for the reasoning behind each one.
+cost:
+  breach_penalty: {A: 600, B: 240, C: 120}   # what one missed first-response SLA "costs"
+  tier_multiplier: {standard: 1.0, premium: 1.5, strategic: 2.5}
+  wait_cost_per_minute: 0.5    # cost of delay: every minute a customer waits counts, not only breaches
+  breach_softness: 0.25        # uncertainty of the wait estimate, as a fraction of the SLA
+  rework_factor: 0.5           # a hand-off wastes about half of the expected handling time...
+  reassign_extra_wait: 60      # ...and makes the customer wait again
+  complexity_multiplier: {low: 0.7, medium: 1.0, high: 1.5}
+  complexity_failure_exponent: {low: 0.7, medium: 1.0, high: 1.6}
+  secondary_weight: 0.3        # how much the second issue counts in a multi-issue ticket
+  overnight_weight: 0.3        # cost per minute of work that spills past the end of the shift
+  reserve_cost: 0              # OFF: v3 report section 5 shows reserving slots costs more than it saves here,
+                               # because each person's queue already serves Sev A first. Try 150-600 to see.
+  sev_a_per_day: 9             # ...scaled by the chance that happens (forecast: 90/day x 10% Sev A)
+  reserve_min_skill: 0.6
+  fairness_weight: 0.3         # extra cost per unit of "above team-average recent workload"
+  context_switch_minutes: 10   # per other category already on their plate (max 3)
+  fatigue_minutes: 30          # per Sev A ticket they started in the last working day
+  escalation_risk_penalty: 30  # upset / repeat customer given to someone below 0.6 skill (~ expected extra rework)
+  growth_bonus: 20             # Sev C ticket in a category the engineer wants to learn
+  learning: true               # learn real skill from outcomes (Beta posterior)
+  prior_strength: 6            # how many tickets the skill matrix is "worth"
+  review_breach_probability: 0.5   # even the best option is likely to breach -> exception
+  review_failure_probability: 0.35 # even the best option is likely to hand off -> exception
+  review_low_confidence: 0.6       # the classifier is unsure about the category -> exception
+
+batch:
+  interval_minutes: 15         # batch_pull: how often the dispatcher matches queue to free slots
+  max_wait_fraction: 0.5       # tickets waiting longer than this share of SLA get pushed directly
+
+# The "realistic world" used by v3 experiments. v1/v2 experiments keep all of these off,
+# so their numbers do not change.
+realism:
+  skill_noise_sd: 0.20             # the skill matrix is wrong by about +/-0.2
+  multi_issue_rate: 0.15           # 15% of tickets have a second issue
+  context_switch_penalty: 0.08     # +8% handling time per other category in progress
+  observe_complexity: true         # the router sees a noisy low/medium/high complexity
+  escalation_risk_rate: 0.08       # angry or repeat customers
+  overnight_resume_penalty: 0.20   # work interrupted by the end of the day needs 20% extra

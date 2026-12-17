@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Reviews{% endblock %}
+{% block content %}
+<h1>Waiting for a human</h1>
+<p class="sub">Tickets the engine was not confident about. Open one to approve, override, or ask the agent.</p>
+{% if rows %}<table><tr><th>ID</th><th>Title</th><th>Sev</th><th>Category</th><th>Why flagged</th></tr>
+{% for r in rows %}<tr><td><a href="/tickets/{{ r.id }}">{{ r.id }}</a></td><td>{{ r.title }}</td><td>{{ r.severity }}</td>
+<td>{{ categories[r.category].name_en if r.category else 'unknown' }}</td><td class="muted">{{ r.why }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Nothing to review.</p>{% endif %}
+{% endblock %}

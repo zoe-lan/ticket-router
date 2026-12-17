@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', 'Noto Sans CJK SC', 'Microsoft YaHei', Arial, sans-serif">
+  <title>Ticket Router architecture (v1 + v2)</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#5E5E5E" stroke-width="1.6"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="660" fill="#FFFFFF"/>
+
+  <text x="40" y="40" font-size="20" font-weight="600" fill="#191919">Ticket Router: architecture (v1 + v2)</text>
+  <text x="40" y="62" font-size="13" fill="#666666">Left: what happens to ONE new ticket. Right: the offline lab that proves the design works.</text>
+
+  <!-- ===== Left column: online path ===== -->
+  <text x="60" y="96" font-size="13" font-weight="600" fill="#444444">ONLINE PATH</text>
+
+  <g>
+    <rect x="60" y="106" width="360" height="58" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="0.8"/>
+    <text x="240" y="130" text-anchor="middle" font-size="15" font-weight="600" fill="#2C2C2C">1. New ticket arrives</text>
+    <text x="240" y="150" text-anchor="middle" font-size="12.5" fill="#5E5E5E">title + body + severity + customer (email / webhook)</text>
+  </g>
+  <line x1="240" y1="164" x2="240" y2="186" stroke="#5E5E5E" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <g>
+    <rect x="60" y="188" width="360" height="58" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+    <text x="240" y="212" text-anchor="middle" font-size="15" font-weight="600" fill="#3C3489">2. Understand the ticket (v2)</text>
+    <text x="240" y="232" text-anchor="middle" font-size="12.5" fill="#534AB7">keyword | TF-IDF | LLM  →  category, language, summary</text>
+  </g>
+  <line x1="240" y1="246" x2="240" y2="268" stroke="#5E5E5E" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <g>
+    <rect x="60" y="270" width="360" height="58" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+    <text x="240" y="294" text-anchor="middle" font-size="15" font-weight="600" fill="#085041">3. Hard filters</text>
+    <text x="240" y="314" text-anchor="middle" font-size="12.5" fill="#0F6E56">out of office · language · min skill · can start within SLA</text>
+  </g>
+  <line x1="240" y1="328" x2="240" y2="350" stroke="#5E5E5E" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <g>
+    <rect x="60" y="352" width="360" height="58" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+    <text x="240" y="376" text-anchor="middle" font-size="15" font-weight="600" fill="#085041">4. Weighted score</text>
+    <text x="240" y="396" text-anchor="middle" font-size="12.5" fill="#0F6E56">skill · wait · fairness · continuity · (speed)</text>
+  </g>
+  <line x1="240" y1="410" x2="240" y2="432" stroke="#5E5E5E" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <g>
+    <rect x="60" y="434" width="360" height="58" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+    <text x="240" y="458" text-anchor="middle" font-size="15" font-weight="600" fill="#085041">5. Decide + explain</text>
+    <text x="240" y="478" text-anchor="middle" font-size="12.5" fill="#0F6E56">confident → assign · unsure / rules relaxed → TA review</text>
+  </g>
+  <line x1="240" y1="492" x2="240" y2="514" stroke="#5E5E5E" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <g>
+    <rect x="60" y="516" width="360" height="58" rx="8" fill="#EFEFEF" stroke="#5E5E5E" stroke-width="0.8"/>
+    <text x="240" y="540" text-anchor="middle" font-size="15" font-weight="600" fill="#2C2C2C">6. Notify</text>
+    <text x="240" y="560" text-anchor="middle" font-size="12.5" fill="#5E5E5E">"why you" email → outbox/ (v1) · Graph sendMail (v4)</text>
+  </g>
+
+  <!-- Team state -->
+  <g>
+    <rect x="452" y="270" width="168" height="222" rx="8" fill="#F6FBF9" stroke="#0F6E56" stroke-width="0.8" stroke-dasharray="5 4"/>
+    <text x="536" y="296" text-anchor="middle" font-size="14" font-weight="600" fill="#085041">TeamState</text>
+    <text x="536" y="314" text-anchor="middle" font-size="12" fill="#0F6E56">live team state</text>
+    <text x="468" y="344" font-size="12" fill="#2C2C2C">· who works on what</text>
+    <text x="468" y="364" font-size="12" fill="#2C2C2C">· queue per person</text>
+    <text x="468" y="384" font-size="12" fill="#2C2C2C">· out of office</text>
+    <text x="468" y="404" font-size="12" fill="#2C2C2C">· recent workload</text>
+    <text x="468" y="424" font-size="12" fill="#2C2C2C">· recent customers</text>
+    <text x="468" y="444" font-size="12" fill="#2C2C2C">· handling-time</text>
+    <text x="478" y="462" font-size="12" fill="#2C2C2C">history (median</text>
+    <text x="478" y="480" font-size="12" fill="#2C2C2C">+ shrinkage)</text>
+  </g>
+  <line x1="452" y1="320" x2="424" y2="320" stroke="#5E5E5E" stroke-width="1.2" marker-end="url(#arr)"/>
+  <line x1="452" y1="380" x2="424" y2="380" stroke="#5E5E5E" stroke-width="1.2" marker-end="url(#arr)"/>
+  <line x1="420" y1="470" x2="448" y2="470" stroke="#5E5E5E" stroke-width="1.2" marker-end="url(#arr)"/>
+  <text x="436" y="262" text-anchor="middle" font-size="11" fill="#666666">reads</text>
+  <text x="436" y="510" text-anchor="middle" font-size="11" fill="#666666">updates</text>
+
+  <text x="60" y="606" font-size="12.5" fill="#444444">config/default.yaml holds every weight and threshold (no code changes needed).</text>
+  <text x="60" y="626" font-size="12.5" fill="#444444">The simulator runs exactly this pipeline (steps 2-5) against a virtual team.</text>
+
+  <!-- ===== Right column: offline lab ===== -->
+  <rect x="650" y="78" width="320" height="512" rx="12" fill="#FFFBF3" stroke="#854F0B" stroke-width="0.8" stroke-dasharray="6 4"/>
+  <text x="670" y="104" font-size="13" font-weight="600" fill="#633806">OFFLINE LAB</text>
+
+  <g>
+    <rect x="670" y="118" width="280" height="62" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
+    <text x="810" y="143" text-anchor="middle" font-size="14.5" font-weight="600" fill="#633806">Simulator (SimPy)</text>
+    <text x="810" y="163" text-anchor="middle" font-size="12" fill="#854F0B">10 days · 10 seeds · 5 strategies</text>
+  </g>
+  <line x1="810" y1="180" x2="810" y2="202" stroke="#5E5E5E" stroke-width="1.4" marker-end="url(#arr)"/>
+  <g>
+    <rect x="670" y="204" width="280" height="62" rx="8" fill="#FFFFFF" stroke="#854F0B" stroke-width="0.8"/>
+    <text x="810" y="229" text-anchor="middle" font-size="14.5" font-weight="600" fill="#633806">v1 report</text>
+    <text x="810" y="249" text-anchor="middle" font-size="12" fill="#854F0B">wait · SLA · reassignment · workload</text>
+  </g>
+
+  <g>
+    <rect x="670" y="300" width="280" height="62" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.8"/>
+    <text x="810" y="325" text-anchor="middle" font-size="14.5" font-weight="600" fill="#633806">Evaluation set</text>
+    <text x="810" y="345" text-anchor="middle" font-size="12" fill="#854F0B">96 hand-written tickets · zh / en · easy / hard</text>
+  </g>
+  <line x1="810" y1="362" x2="810" y2="384" stroke="#5E5E5E" stroke-width="1.4" marker-end="url(#arr)"/>
+  <g>
+    <rect x="670" y="386" width="280" height="62" rx="8" fill="#FFFFFF" stroke="#854F0B" stroke-width="0.8"/>
+    <text x="810" y="411" text-anchor="middle" font-size="14.5" font-weight="600" fill="#633806">v2 eval report</text>
+    <text x="810" y="431" text-anchor="middle" font-size="12" fill="#854F0B">accuracy · hard cases · confusion matrix</text>
+  </g>
+  <line x1="810" y1="448" x2="810" y2="470" stroke="#5E5E5E" stroke-width="1.4" marker-end="url(#arr)"/>
+  <g>
+    <rect x="670" y="472" width="280" height="62" rx="8" fill="#FFFFFF" stroke="#854F0B" stroke-width="0.8"/>
+    <text x="810" y="497" text-anchor="middle" font-size="14.5" font-weight="600" fill="#633806">v2 impact report</text>
+    <text x="810" y="517" text-anchor="middle" font-size="12" fill="#854F0B">classifier mistakes replayed in the simulator</text>
+  </g>
+  <text x="810" y="562" text-anchor="middle" font-size="12" fill="#633806">All data is synthetic. No real customer data.</text>
+
+  <!-- legend -->
+  <rect x="650" y="606" width="14" height="14" rx="3" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+  <text x="670" y="618" font-size="12" fill="#444444">LLM / ML (v2)</text>
+  <rect x="770" y="606" width="14" height="14" rx="3" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.8"/>
+  <text x="790" y="618" font-size="12" fill="#444444">deterministic code (v1)</text>
+</svg>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Ticket Router{% endblock %} · Ticket Router</title>
+<style>
+  :root { --ink:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --bg:#fafafa; --card:#fff; --accent:#1f5eff; --ok:#147a3d; --warn:#9a5b00; --bad:#b42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.5 -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); }
+  .bar { max-width:1180px; margin:0 auto; padding:12px 20px; display:flex; gap:20px; align-items:center; }
+  .brand { font-weight:650; letter-spacing:-.01em; }
+  nav a { color:var(--muted); text-decoration:none; margin-right:16px; }
+  nav a:hover, nav a.on { color:var(--ink); }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); color:var(--muted); }
+  .pill.warn { color:var(--warn); border-color:#f0d9b5; background:#fff8ec; } .pill.ok { color:var(--ok); border-color:#cbe8d5; background:#f1faf4; }
+  .pill.bad { color:var(--bad); border-color:#f3c9c4; background:#fff3f1; }
+  main { max-width:1180px; margin:0 auto; padding:24px 20px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:16px; margin:28px 0 10px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:16px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:14px; vertical-align:top; }
+  th { color:var(--muted); font-weight:500; background:#f5f5f7; }
+  tr:last-child td { border-bottom:none; }
+  td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+  a { color:var(--accent); }
+  input, textarea, select { font:inherit; padding:8px 10px; border:1px solid #d2d2d7; border-radius:8px; width:100%; background:#fff; }
+  textarea { min-height:120px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--accent); }
+  button.danger { background:#fff; color:var(--bad); border-color:#f3c9c4; }
+  pre { white-space:pre-wrap; background:#f5f5f7; border-radius:8px; padding:12px; font-size:13px; margin:0; }
+  .row { display:flex; gap:10px; align-items:end; flex-wrap:wrap; } .row > * { flex:1; }
+  .msg { padding:10px 14px; border-radius:8px; background:#eef3ff; border:1px solid #d6e2ff; margin-bottom:16px; }
+  .muted { color:var(--muted); } ul.reasons { margin:6px 0 0; padding-left:18px; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <span class="brand">Ticket Router</span>
+  <nav>
+    <a href="/">Dashboard</a><a href="/tickets/new">New ticket</a>
+    <a href="/reviews">Reviews {% if pending %}<span class="pill warn">{{ pending }}</span>{% endif %}</a>
+    <a href="/inbox">Inbox</a><a href="/audit">Audit log</a><a href="/reports">Reports</a>
+  </nav>
+  <span style="margin-left:auto" class="pill">Graph: {{ mode }}</span>
+  <span class="pill {{ 'ok' if agent_ready else '' }}">Agent: {{ 'ready' if agent_ready else 'needs API key' }}</span>
+</div></header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

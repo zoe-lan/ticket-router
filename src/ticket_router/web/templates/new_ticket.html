@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}New ticket{% endblock %}
+{% block content %}
+<h1>New ticket</h1>
+<p class="sub">The router reads the text, picks a category, and either assigns it or flags it for review.</p>
+<form method="post" class="card" style="max-width:720px">
+  <label>Title</label><input name="title" required placeholder="e.g. VPN keeps disconnecting">
+  <label>Description (Chinese or English)</label><textarea name="body" required></textarea>
+  <div class="row">
+    <div><label>Severity</label><select name="severity"><option>A</option><option selected>B</option><option>C</option></select></div>
+    <div><label>Customer ID (C001–C005 strategic, C006–C030 premium)</label><input name="customer_id" value="C100"></div>
+  </div>
+  <p style="margin-top:16px"><button>Route ticket</button></p>
+</form>
+{% endblock %}

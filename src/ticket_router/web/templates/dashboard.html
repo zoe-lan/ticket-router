@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Team right now</h1>
+<p class="sub">Who is on duty, how full their queue is, and how long a new Sev B ticket would wait for each person.</p>
+<table>
+  <tr><th>Engineer</th><th>Status</th><th class="num">Open</th><th class="num">Free slots</th><th class="num">Wait for Sev B (min)</th>
+      <th class="num">Recent load vs team</th><th>Languages</th><th>Skills ≥ 0.3</th><th>Learning</th></tr>
+  {% for e in team %}
+  <tr>
+    <td><b>{{ e.name }}</b> <span class="muted">{{ e.id }}</span></td>
+    <td>{% if e.on_duty %}<span class="pill ok">on duty</span>{% else %}<span class="pill bad">out of office</span>{% endif %}</td>
+    <td class="num">{{ e.open_tickets }}/{{ e.max_concurrent }}</td><td class="num">{{ e.free_slots }}</td>
+    <td class="num">{{ e.wait_for_sev_b_min }}</td><td class="num">{{ '%.2f'|format(e.recent_workload_vs_team) }}×</td>
+    <td>{{ e.languages|join(', ') }}</td>
+    <td class="muted">{% for c, v in e.skills.items() %}{{ categories[c].name_en }} {{ '%.1f'|format(v) }}{% if not loop.last %} · {% endif %}{% endfor %}</td>
+    <td class="muted">{{ e.learning_goals|join(', ') }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<h2>Recent tickets</h2>
+{% if tickets %}
+<table>
+  <tr><th>ID</th><th>Title</th><th>Sev</th><th>Category</th><th>Status</th><th>Assignee</th><th>Source</th></tr>
+  {% for t in tickets %}
+  <tr><td><a href="/tickets/{{ t.id }}">{{ t.id }}</a></td><td>{{ t.title }}</td><td>{{ t.severity }}</td>
+      <td>{{ categories[t.category].name_en if t.category else 'unknown' }}</td>
+      <td><span class="pill {{ 'ok' if t.status == 'assigned' else 'warn' }}">{{ t.status }}</span></td>
+      <td>{{ t.assignee or '' }}</td><td class="muted">{{ t.source }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No tickets yet. <a href="/tickets/new">Create one</a> or <a href="/inbox">simulate a customer email</a>.</p>{% endif %}
+{% endblock %}

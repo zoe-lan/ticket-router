@@ -1,0 +1,97 @@
+﻿id,language,difficulty,trap,title,true,pred_keyword,pred_tfidf_logreg,pred_llm:anthropic
+EV001,en,easy,,Locked out of my account,identity_access,identity_access,identity_access,identity_access
+EV002,en,easy,,MFA code not accepted,identity_access,identity_access,identity_access,identity_access
+EV003,en,easy,,New employee can't access the dashboard,identity_access,identity_access,identity_access,identity_access
+EV004,en,easy,,SSO redirect loop,identity_access,identity_access,identity_access,identity_access
+EV005,en,hard,no_keywords,"Phone replaced, now stuck",identity_access,(abstain),data_database,identity_access
+EV006,en,hard,misleading_keywords,Got an email saying I'm disabled,identity_access,email_delivery,email_delivery,identity_access
+EV007,zh,easy,,账号被锁了,identity_access,identity_access,identity_access,identity_access
+EV008,zh,easy,,收不到登录短信验证码,identity_access,identity_access,identity_access,identity_access
+EV009,zh,easy,,没有权限访问后台,identity_access,identity_access,identity_access,identity_access
+EV010,zh,easy,,单点登录失败,identity_access,identity_access,identity_access,identity_access
+EV011,zh,hard,no_keywords,进不去了,identity_access,(abstain),identity_access,identity_access
+EV012,zh,hard,misleading_keywords,邮件说我的账户被停用,identity_access,identity_access,email_delivery,identity_access
+EV013,en,easy,,Not receiving emails from outside,email_delivery,email_delivery,email_delivery,email_delivery
+EV014,en,easy,,Messages bounce with 550 error,email_delivery,email_delivery,email_delivery,email_delivery
+EV015,en,easy,,Our newsletters land in junk,email_delivery,email_delivery,email_delivery,email_delivery
+EV016,en,easy,,Meeting invites not showing up,email_delivery,email_delivery,email_delivery,email_delivery
+EV017,en,hard,no_keywords,Customer says we never replied,email_delivery,file_sync_storage,email_delivery,email_delivery
+EV018,en,hard,misleading_keywords,New-device sign-in alerts stopped,email_delivery,identity_access,identity_access,email_delivery
+EV019,zh,easy,,收不到外部邮件,email_delivery,email_delivery,email_delivery,email_delivery
+EV020,zh,easy,,发邮件被退回,email_delivery,email_delivery,email_delivery,email_delivery
+EV021,zh,easy,,邮件进了垃圾箱,email_delivery,email_delivery,email_delivery,email_delivery
+EV022,zh,easy,,共享邮箱没有新邮件,email_delivery,email_delivery,email_delivery,email_delivery
+EV023,zh,hard,no_keywords,客户说没收到我们的回复,email_delivery,(abstain),email_delivery,email_delivery
+EV024,zh,hard,misleading_keywords,压缩包发不出去,email_delivery,file_sync_storage,email_delivery,email_delivery
+EV025,en,easy,,VPN drops every 10 minutes,network_connectivity,network_connectivity,network_connectivity,network_connectivity
+EV026,en,easy,,DNS not resolving our portal,network_connectivity,network_connectivity,network_connectivity,network_connectivity
+EV027,en,easy,,Proxy blocks the service,network_connectivity,network_connectivity,network_connectivity,network_connectivity
+EV028,en,easy,,Certificate error on connect,network_connectivity,network_connectivity,network_connectivity,network_connectivity
+EV029,en,hard,misleading_keywords,Everything is slow only in the Shanghai office,network_connectivity,performance_crash,network_connectivity,network_connectivity
+EV030,en,hard,misleading_keywords,Can't log in from the office Wi-Fi,network_connectivity,identity_access,identity_access,network_connectivity
+EV031,zh,easy,,VPN 连不上,network_connectivity,network_connectivity,network_connectivity,network_connectivity
+EV032,zh,easy,,域名解析不了,network_connectivity,network_connectivity,network_connectivity,network_connectivity
+EV033,zh,easy,,走代理访问超时,network_connectivity,network_connectivity,network_connectivity,network_connectivity
+EV034,zh,easy,,证书错误,network_connectivity,network_connectivity,network_connectivity,network_connectivity
+EV035,zh,hard,misleading_keywords,上海办公室打开特别慢,network_connectivity,performance_crash,performance_crash,network_connectivity
+EV036,zh,hard,misleading_keywords,公司 Wi-Fi 下登录页面打不开,network_connectivity,identity_access,identity_access,network_connectivity
+EV037,en,easy,,Files not syncing to my laptop,file_sync_storage,file_sync_storage,file_sync_storage,file_sync_storage
+EV038,en,easy,,Lots of 'conflicted copy' files,file_sync_storage,file_sync_storage,file_sync_storage,file_sync_storage
+EV039,en,easy,,Need to recover a deleted folder,file_sync_storage,file_sync_storage,file_sync_storage,file_sync_storage
+EV040,en,easy,,Storage full warning,file_sync_storage,file_sync_storage,file_sync_storage,file_sync_storage
+EV041,en,hard,no_keywords,My changes disappeared,file_sync_storage,(abstain),performance_crash,file_sync_storage
+EV042,en,hard,misleading_keywords,Partner can't open the link I emailed,file_sync_storage,(abstain),file_sync_storage,file_sync_storage
+EV043,zh,easy,,文件不同步了,file_sync_storage,file_sync_storage,file_sync_storage,file_sync_storage
+EV044,zh,easy,,好多冲突副本,file_sync_storage,file_sync_storage,file_sync_storage,file_sync_storage
+EV045,zh,easy,,误删文件夹想恢复,file_sync_storage,file_sync_storage,file_sync_storage,file_sync_storage
+EV046,zh,easy,,存储空间满了,file_sync_storage,file_sync_storage,file_sync_storage,file_sync_storage
+EV047,zh,hard,no_keywords,改的内容不见了,file_sync_storage,(abstain),file_sync_storage,file_sync_storage
+EV048,zh,hard,misleading_keywords,发给客户的链接打不开,file_sync_storage,email_delivery,file_sync_storage,file_sync_storage
+EV049,en,easy,,Double charge on my card,billing_license,billing_license,billing_license,billing_license
+EV050,en,easy,,Refund request,billing_license,billing_license,billing_license,billing_license
+EV051,en,easy,,Wrong company name on invoice,billing_license,billing_license,billing_license,billing_license
+EV052,en,easy,,Need 10 more licenses,billing_license,billing_license,billing_license,billing_license
+EV053,en,hard,misleading_keywords,New hires can't sign in,billing_license,identity_access,identity_access,billing_license
+EV054,en,hard,no_keywords,Why is this month higher?,billing_license,(abstain),billing_license,billing_license
+EV055,zh,easy,,重复扣费,billing_license,billing_license,billing_license,billing_license
+EV056,zh,easy,,申请退款,billing_license,billing_license,billing_license,billing_license
+EV057,zh,easy,,发票抬头错误,billing_license,billing_license,billing_license,billing_license
+EV058,zh,easy,,许可证不够,billing_license,billing_license,billing_license,billing_license
+EV059,zh,hard,misleading_keywords,新同事登录提示未分配许可证,billing_license,identity_access,billing_license,billing_license
+EV060,zh,hard,no_keywords,这个月怎么多了这么多钱,billing_license,(abstain),billing_license,billing_license
+EV061,en,easy,,App crashes on launch,performance_crash,performance_crash,performance_crash,performance_crash
+EV062,en,easy,,Client freezes with big documents,performance_crash,performance_crash,performance_crash,performance_crash
+EV063,en,easy,,High CPU when idle,performance_crash,performance_crash,performance_crash,performance_crash
+EV064,en,easy,,App not responding after update,performance_crash,performance_crash,performance_crash,performance_crash
+EV065,en,hard,no_keywords,Laptop fan goes crazy,performance_crash,(abstain),performance_crash,performance_crash
+EV066,en,hard,misleading_keywords,Exporting a report kills the app,performance_crash,data_database,data_database,performance_crash
+EV067,zh,easy,,一打开就闪退,performance_crash,performance_crash,performance_crash,performance_crash
+EV068,zh,easy,,打开大文档卡死,performance_crash,performance_crash,performance_crash,performance_crash
+EV069,zh,easy,,CPU 占用很高,performance_crash,performance_crash,performance_crash,performance_crash
+EV070,zh,easy,,更新后经常无响应,performance_crash,performance_crash,performance_crash,performance_crash
+EV071,zh,hard,no_keywords,电脑发烫风扇狂转,performance_crash,(abstain),performance_crash,performance_crash
+EV072,zh,hard,misleading_keywords,导出报表时软件直接消失,performance_crash,data_database,data_database,performance_crash
+EV073,en,easy,,Query timing out,data_database,data_database,data_database,data_database
+EV074,en,easy,,CSV import fails,data_database,data_database,data_database,data_database
+EV075,en,easy,,Restore yesterday's backup,data_database,data_database,data_database,data_database
+EV076,en,easy,,Migration error,data_database,data_database,data_database,data_database
+EV077,en,hard,no_keywords,Dashboard totals don't match,data_database,(abstain),data_database,data_database
+EV078,en,hard,misleading_keywords,Monthly report page is very slow,data_database,performance_crash,data_database,data_database
+EV079,zh,easy,,查询超时,data_database,data_database,data_database,data_database
+EV080,zh,easy,,CSV 导入失败,data_database,data_database,data_database,data_database
+EV081,zh,easy,,恢复昨晚的备份,data_database,data_database,data_database,data_database
+EV082,zh,easy,,迁移报错,data_database,data_database,data_database,data_database
+EV083,zh,hard,no_keywords,看板上的金额对不上,data_database,(abstain),data_database,data_database
+EV084,zh,hard,misleading_keywords,月报生成特别慢,data_database,performance_crash,data_database,data_database
+EV085,en,easy,,API returns 401,api_integration,api_integration,api_integration,api_integration
+EV086,en,easy,,Webhooks stopped,api_integration,api_integration,api_integration,api_integration
+EV087,en,easy,,429 rate limit during sync,api_integration,api_integration,api_integration,api_integration
+EV088,en,easy,,SDK returns 500,api_integration,api_integration,api_integration,api_integration
+EV089,en,hard,misleading_keywords,Service account can't authenticate anymore,api_integration,identity_access,identity_access,identity_access
+EV090,en,hard,no_keywords,Orders stopped flowing into our ERP,api_integration,(abstain),data_database,api_integration
+EV091,zh,easy,,接口返回 401,api_integration,api_integration,api_integration,api_integration
+EV092,zh,easy,,Webhook 收不到事件,api_integration,api_integration,api_integration,api_integration
+EV093,zh,easy,,同步时触发 429 限流,api_integration,api_integration,api_integration,api_integration
+EV094,zh,easy,,SDK 调用返回 500,api_integration,api_integration,api_integration,api_integration
+EV095,zh,hard,misleading_keywords,后台程序认证不通过,api_integration,identity_access,performance_crash,api_integration
+EV096,zh,hard,no_keywords,订单不再自动进 ERP 了,api_integration,(abstain),email_delivery,api_integration

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1><p class="sub">Every decision, by whom, and why. Newest first.</p>
+<table><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Ticket</th><th>Detail</th></tr>
+{% for r in rows %}<tr><td class="muted">{{ r.created }}</td><td>{{ r.actor }}</td><td>{{ r.action }}</td>
+<td>{% if r.ticket_id %}<a href="/tickets/{{ r.ticket_id }}">{{ r.ticket_id }}</a>{% endif %}</td><td class="muted">{{ r.detail }}</td></tr>{% endfor %}</table>
+{% endblock %}

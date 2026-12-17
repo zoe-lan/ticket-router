@@ -1,0 +1,51 @@
+# Six new tickets for the demo. `expected_category` is the correct answer, used to
+# show whether the classifier got it right (and by --classifier oracle).
+
+tickets:
+  - id: T-1001
+    language: en
+    severity: B
+    customer_id: C017
+    title: Can't sign in after changing my password
+    body: I changed my password this morning and now the sign-in page says my credentials are wrong.
+    expected_category: identity_access
+
+  - id: T-1002
+    language: zh
+    severity: A
+    customer_id: C003
+    title: 全公司 VPN 都连不上
+    body: 从九点开始公司所有人的 VPN 都连不上，提示连接超时，业务基本停了。
+    expected_category: network_connectivity
+
+  - id: T-1003
+    language: en
+    severity: C
+    customer_id: C017
+    title: Invoice shows the wrong VAT number
+    body: Our latest invoice has an old VAT number on it. Could you reissue it?
+    expected_category: billing_license
+
+  - id: T-1004
+    language: zh
+    severity: B
+    customer_id: C042
+    title: 文件同步一直卡住
+    body: 笔记本上的文件夹显示同步中已经两个小时了，新改的文件在别的电脑上看不到。
+    expected_category: file_sync_storage
+
+  - id: T-1005
+    language: en
+    severity: B
+    customer_id: C088
+    title: Orders no longer show up in our warehouse system
+    body: New orders used to appear automatically in our warehouse system. Since last night nothing comes through.
+    expected_category: api_integration
+
+  - id: T-1006
+    language: zh
+    severity: B
+    customer_id: C051
+    title: 导出数据时程序直接关掉了
+    body: 每次点“导出数据”按钮，程序窗口就直接关掉，没有任何提示。
+    expected_category: performance_crash

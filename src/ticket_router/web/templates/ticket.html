@@ -1,0 +1,77 @@
+{% extends "base.html" %}{% block title %}{{ t.id }}{% endblock %}
+{% block content %}
+{% if msg %}<div class="msg">{{ msg }}</div>{% endif %}
+<h1>{{ t.id }} · {{ t.title }}</h1>
+<p class="sub">Sev {{ t.severity }} · {{ t.language }} · customer {{ t.customer_id }} ({{ t.customer_tier }}) · source {{ t.source }} ·
+  <span class="pill {{ 'ok' if t.status == 'assigned' else 'warn' }}">{{ t.status }}</span>
+  {% if t.assignee %} → <b>{{ names[t.assignee] }}</b>{% endif %}</p>
+<div class="grid">
+  <div class="card"><b>Ticket</b><pre style="margin-top:8px">{{ t.body }}</pre></div>
+  <div class="card"><b>Understanding</b>
+    <p>Category: <b>{{ categories[t.category].name_en if t.category else 'unknown' }}</b>
+       <span class="muted">(confidence {{ '%.2f'|format(t.category_confidence or 0) }}, {{ t.classifier }})</span><br>
+       Second issue: {{ categories[t.secondary_category].name_en if t.secondary_category else 'none' }} ·
+       Complexity: {{ t.complexity_level or 'unknown' }}<br>SLA: start within {{ t.sla_minutes|int }} working minutes</p>
+    {% if t.summary %}<p class="muted">{{ t.summary }}</p>{% endif %}
+  </div>
+</div>
+{% set d = t.decisions[-1] if t.decisions else None %}
+{% if d %}
+<h2>Decision</h2>
+<div class="card">
+  {% if d.needs_review %}<p><span class="pill warn">flagged for review</span> {{ d.note }}</p>{% endif %}
+  <ul class="reasons">{% for line in d.detail.explanation %}<li>{{ line }}</li>{% endfor %}</ul>
+</div>
+<h2>Candidates (expected cost in working minutes, lower is better)</h2>
+<table>
+  <tr><th>Engineer</th><th class="num">Total</th><th class="num">Handling</th><th class="num">Wait</th><th class="num">Breach</th>
+      <th class="num">Rework</th><th class="num">Overnight</th><th class="num">Fairness</th><th class="num">Context</th><th class="num">Other</th>
+      <th class="num">P(breach)</th><th class="num">P(hand-off)</th></tr>
+  {% for c in d.detail.candidates %}{% set k = c.components %}
+  <tr><td>{{ names[c.engineer_id] }}</td><td class="num"><b>{{ '%.0f'|format(c.total) }}</b></td>
+      <td class="num">{{ '%.0f'|format(k.handling) }}</td><td class="num">{{ '%.0f'|format(k.wait) }}</td><td class="num">{{ '%.0f'|format(k.breach) }}</td>
+      <td class="num">{{ '%.0f'|format(k.rework) }}</td><td class="num">{{ '%.0f'|format(k.overnight) }}</td><td class="num">{{ '%.0f'|format(k.fairness) }}</td>
+      <td class="num">{{ '%.0f'|format(k.context) }}</td>
+      <td class="num">{{ '%.0f'|format(k.reserve + k.fatigue + k.escalation_risk + k.growth) }}</td>
+      <td class="num">{{ '%.0f'|format(100 * k.p_breach) }}%</td><td class="num">{{ '%.0f'|format(100 * k.p_fail) }}%</td></tr>
+  {% endfor %}
+</table>
+{% if d.detail.excluded %}<p class="muted">Excluded: {% for e, why in d.detail.excluded.items() %}{{ names[e] }} ({{ why }}){% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% endif %}
+
+{% for run in t.agent_runs %}
+<h2>Agent proposal</h2>
+<div class="card">
+  <p><b>{{ run.proposal.engineer_name or 'none' }}</b> · category {{ run.proposal.category }} · confidence {{ run.proposal.confidence }}
+     · <span class="muted">{{ run.proposal.source }}, {{ run.input_tokens }} in / {{ run.output_tokens }} out tokens</span></p>
+  <p>{{ run.proposal.reasoning }}</p>
+  <details><summary class="muted">Investigation steps ({{ run.trace|length }})</summary>
+    <ol>{% for s in run.trace %}<li><code>{{ s.tool }}</code> {{ s.args }}</li>{% endfor %}</ol></details>
+</div>
+{% endfor %}
+
+{% if t.status == 'pending_review' %}
+<h2>Your decision</h2>
+<div class="card">
+  {% if agent_waiting %}<p class="muted">The agent's proposal is waiting for you. Approve sends it to the proposed engineer.</p>{% endif %}
+  <form method="post" action="/tickets/{{ t.id }}/review" class="row">
+    <div><label>Engineer (for override)</label>
+      <select name="engineer_id"><option value="">— recommended —</option>
+        {% for e in engineers %}<option value="{{ e.id }}">{{ e.name }} ({{ e.id }})</option>{% endfor %}</select></div>
+    <div><label>Note</label><input name="note" placeholder="optional"></div>
+    <div style="flex:0 0 auto"><button name="action" value="approve">Approve</button>
+      <button class="secondary" name="action" value="override">Override</button>
+      <button class="danger" name="action" value="reject">Handle manually</button></div>
+  </form>
+  {% if not agent_waiting %}
+  <form method="post" action="/tickets/{{ t.id }}/agent" style="margin-top:12px"><button class="secondary">Ask the agent to investigate</button></form>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if t.notifications %}
+<h2>Email sent</h2>
+{% for n in t.notifications %}<div class="card"><p class="muted">To {{ n.to_address }}{% if n.cc %} · Cc {{ n.cc }}{% endif %} · {{ n.mode }} · {{ n.created }}</p>
+<p><b>{{ n.subject }}</b></p><pre>{{ n.body }}</pre></div>{% endfor %}
+{% endif %}
+{% endblock %}

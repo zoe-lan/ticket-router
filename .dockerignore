@@ -1,0 +1,12 @@
+.env
+.cache
+.venv
+.git
+**/__pycache__
+*.egg-info
+outbox/*.md
+data/runtime
+tests
+docs
+docs_zh
+*.zip

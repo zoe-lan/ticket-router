@@ -1,0 +1,23 @@
+# A snapshot of "this morning" for the demo command.
+# The demo routes data/sample_tickets.yaml against this state and writes the
+# assignment emails to outbox/.
+
+today: 3            # working day index (only matters for out-of-office)
+minute_of_day: 120  # 120 working minutes into the day (about 11:00)
+
+out_of_office_today: [e05]   # Jason is on leave today
+
+# What people are already working on. started_minutes_ago: null = assigned but not started yet.
+open_tickets:
+  - {engineer: e01, severity: B, category: identity_access, started_minutes_ago: 40}
+  - {engineer: e01, severity: B, category: email_delivery, started_minutes_ago: 20}
+  - {engineer: e01, severity: A, category: identity_access, started_minutes_ago: 10}
+  - {engineer: e01, severity: C, category: identity_access, started_minutes_ago: null}
+  - {engineer: e02, severity: B, category: network_connectivity, started_minutes_ago: 90}
+  - {engineer: e08, severity: C, category: email_delivery, started_minutes_ago: 60}
+  - {engineer: e09, severity: B, category: performance_crash, started_minutes_ago: 30}
+  - {engineer: e10, severity: B, category: file_sync_storage, started_minutes_ago: 15}
+
+# Who recently helped which customer (for the continuity score).
+recent_customers:
+  e06: [C017]

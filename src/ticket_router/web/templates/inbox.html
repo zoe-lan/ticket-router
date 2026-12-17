@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Inbox{% endblock %}
+{% block content %}
+{% if msg %}<div class="msg">{{ msg }}</div>{% endif %}
+<h1>Support mailbox</h1>
+{% if mode == 'mock' %}
+<p class="sub">Simulate a customer email to the support mailbox. The fake Microsoft 365 tenant sends a change notification to
+this app's webhook, exactly like Graph would: clientState check, duplicate check, fetch the message, route it, send the email.</p>
+<div class="grid">
+<form method="post" class="card">
+  <label>From (c017@… maps to customer C017)</label><input name="sender" value="c017@customer.example">
+  <label>Subject (add [Sev A] for urgent)</label><input name="subject" required placeholder="[Sev A] Whole office cannot connect">
+  <label>Body</label><textarea name="body" required></textarea>
+  <p style="margin-top:12px"><button>Send to support mailbox</button></p>
+</form>
+<div class="card"><b>Calendars</b><p class="muted">Ask the (fake) Outlook calendars who is out of office or in a meeting right now (getSchedule).</p>
+  <form method="post" action="/calendars/check"><button class="secondary">Check calendars</button></form>
+  <h2>Last emails sent through Graph</h2>
+  {% for s in sent %}<p><b>{{ s.subject }}</b><br><span class="muted">to {{ s.to }}{% if s.cc %}, cc {{ s.cc }}{% endif %}</span></p>{% else %}<p class="muted">None yet.</p>{% endfor %}
+</div></div>
+{% else %}
+<p class="sub">Graph mode is <b>{{ mode }}</b>: new mail arrives through the real subscription at <code>/graph/notifications</code>.</p>
+{% endif %}
+{% endblock %}

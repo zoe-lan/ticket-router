@@ -1,0 +1,21 @@
+# Render blueprint: New + > Blueprint > pick this repository.
+# Free plan notes (docs/graph-and-deployment.md): the service sleeps after ~15 minutes idle and the disk is temporary,
+# so the SQLite database resets on every deploy or restart. Fine for a demo, not for production.
+services:
+  - type: web
+    name: ticket-router
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: CONSOLE_PASSWORD      # required before sharing the link
+        sync: false
+      - key: ANTHROPIC_API_KEY     # optional: enables the LLM classifier and the exception agent
+        sync: false
+      - key: LLM_PROVIDER
+        value: anthropic
+      - key: GRAPH_MODE
+        value: mock
+      - key: GRAPH_CLIENT_STATE
+        generateValue: true
