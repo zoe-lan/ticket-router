@@ -4,6 +4,8 @@
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+**Live demo:** [ticket-router-diub.onrender.com](https://ticket-router-diub.onrender.com) (TA console, password-protected; access on request). Health check: [`/healthz`](https://ticket-router-diub.onrender.com/healthz). It runs on a free instance that sleeps when idle, so the first request can take about a minute.
+
 **Automatic assignment of technical-support tickets.** Clear tickets are routed by a deterministic expected-cost engine; uncertain ones go to a propose-only AI agent and a human approves. A discrete-event simulator and evaluation sets show that the design works.
 
 ![architecture](docs/images/architecture_v4.png)
