@@ -92,6 +92,9 @@ def run_agent_eval(team: list[Engineer], cfg: AppConfig, out_dir: Path, limit: i
     out_dir.mkdir(parents=True, exist_ok=True)
     data = {"base": base, "date": dt.date.today().isoformat(), "results": results}
     (out_dir / f"v3_agent_eval_{base}.json").write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    from .reporting import write_agent_eval_figure
+
+    write_agent_eval_figure(data, out_dir / "figures" / f"v3_agent_eval_{base}.png")
     path = out_dir / f"v3_agent_eval_{base}.md"
     path.write_text(render_agent_eval(data), encoding="utf-8")
     return path
@@ -125,6 +128,8 @@ def render_agent_eval(data: dict) -> str:
         "",
         f"**Engine only** = the {label} picks the category and the expected-cost engine picks the person. "
         "**Engine + agent** = the agent gets the same information, investigates with its tools, and proposes an assignment.",
+        "",
+        f"![agent evaluation](figures/v3_agent_eval_{base}.png)",
         "",
         "| Metric | Engine only | Engine + agent |",
         "|---|---|---|",

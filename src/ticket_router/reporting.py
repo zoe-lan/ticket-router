@@ -369,6 +369,45 @@ CATEGORY_SHORT = {
 }
 
 
+def _clf_label(name: str) -> str:
+    if name.startswith("llm"):
+        return "LLM (structured output)"
+    return {"keyword": "Keyword rules", "tfidf_logreg": "TF-IDF + logistic regression"}.get(name, name)
+
+
+def write_agent_eval_figure(data: dict, path: Path) -> Path:
+    """Engine only vs engine + agent on the ambiguous scenario set."""
+    r = data["results"]
+    n = len(r)
+    engine = [sum(x["engine_ok"] for x in r), sum(x["classifier_category"] == x["true_category"] for x in r)]
+    agent = [sum(x["agent_ok"] for x in r), sum(x["agent_category_ok"] for x in r)]
+    groups = ["Picked an acceptable engineer", "Identified the true category"]
+    base = {"tfidf": "TF-IDF", "llm": "LLM", "keyword": "keyword rules"}.get(data.get("base", ""), data.get("base", ""))
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    w = 0.36
+    for k, (vals, label, color) in enumerate([(engine, f"Engine only ({base} classifier)", "#8a8a8a"), (agent, "Engine + agent", "#257de0")]):
+        xs = [j + (k - 0.5) * w for j in range(len(groups))]
+        bars = ax.bar(xs, [v / n * 100 for v in vals], width=w * 0.92, color=color, label=label)
+        for b, v in zip(bars, vals):
+            ax.text(b.get_x() + b.get_width() / 2, v / n * 100 + 2, f"{v}/{n}", ha="center", fontsize=9, color=TEXT)
+    ax.set_xticks(range(len(groups)), groups)
+    ax.set_ylim(0, 112)
+    ax.set_ylabel("Share of tickets (%)", color=MUTED, fontsize=9)
+    ax.set_title(f"Exception agent on {n} ambiguous held-out tickets", fontsize=11, loc="left", pad=28)
+    ax.legend(frameon=False, fontsize=9, ncols=2, loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2)
+    wrong = [x for x in r if x["classifier_category"] != x["true_category"]]
+    rescued = sum((not x["engine_ok"]) and x["agent_ok"] for x in r)
+    broke = sum(x["engine_ok"] and not x["agent_ok"] for x in r)
+    fig.text(0.01, 0.01, f"Classifier mistakes corrected: {sum(x['agent_category_ok'] for x in wrong)}/{len(wrong)}  ·  "
+             f"wrong assignments rescued: {rescued}  ·  correct assignments broken: {broke}", fontsize=9, color=MUTED)
+    _style(ax)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return Path(path)
+
+
 def _clf_color(name: str) -> str:
     return CLASSIFIER_COLORS["llm"] if name.startswith("llm") else CLASSIFIER_COLORS.get(name, "#6a4ce2")
 
@@ -411,23 +450,26 @@ def write_v2_eval_report(results: dict, out_dir: Path) -> Path:
 
     clfs = results["classifiers"]
     names = list(clfs)
-    # accuracy by subset
-    subsets = [("Overall", lambda r: r["accuracy"]), ("Easy", lambda r: r["accuracy_easy"]),
-               ("Misleading keywords", lambda r: r["accuracy_by_trap"].get("misleading_keywords", 0)),
-               ("No keywords", lambda r: r["accuracy_by_trap"].get("no_keywords", 0))]
+    # accuracy by subset; the held-out set is the best guide to production
+    hold = results.get("holdout", {})
+    subsets = [("Easy", lambda n: clfs[n]["accuracy_easy"] or 0),
+               ("Misleading keywords", lambda n: clfs[n]["accuracy_by_trap"].get("misleading_keywords", 0)),
+               ("No keywords", lambda n: clfs[n]["accuracy_by_trap"].get("no_keywords", 0))]
+    if hold:
+        subsets.append((f"Held-out set ({next(iter(hold.values()))['n']} hard tickets)", lambda n: hold[n]["accuracy"] if n in hold else 0))
     fig, ax = plt.subplots(figsize=(9, 4))
     width = 0.8 / len(names)
     for i, n in enumerate(names):
         xs = [j + (i - (len(names) - 1) / 2) * width for j in range(len(subsets))]
-        vals = [f(clfs[n]) * 100 for _, f in subsets]
-        bars = ax.bar(xs, vals, width=width * 0.92, color=_clf_color(n), label=n)
+        vals = [f(n) * 100 for _, f in subsets]
+        bars = ax.bar(xs, vals, width=width * 0.92, color=_clf_color(n), label=_clf_label(n))
         for b, v in zip(bars, vals):
             ax.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.0f}", ha="center", fontsize=8, color=TEXT)
     ax.set_xticks(range(len(subsets)), [s for s, _ in subsets])
     ax.set_ylim(0, 112)
     ax.set_ylabel("Accuracy (%)", color=MUTED, fontsize=9)
-    ax.set_title(f"Classifier accuracy on {results['n']} hand-written tickets", fontsize=11, loc="left")
-    ax.legend(frameon=False, fontsize=9, ncols=len(names), loc="upper right")
+    ax.set_title(f"Ticket classification accuracy ({results['n']} hand-written tickets + held-out set)", fontsize=11, loc="left", pad=28)
+    ax.legend(frameon=False, fontsize=9, ncols=len(names), loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2)
     _style(ax)
     fig.tight_layout()
     fig.savefig(fig_dir / "v2_accuracy.png", dpi=150)

@@ -6,6 +6,8 @@ Scenarios: the 16 most ambiguous tickets in the held-out set (two issues in one 
 
 **Engine only** = the LLM classifier picks the category and the expected-cost engine picks the person. **Engine + agent** = the agent gets the same information, investigates with its tools, and proposes an assignment.
 
+![agent evaluation](figures/v3_agent_eval_llm.png)
+
 | Metric | Engine only | Engine + agent |
 |---|---|---|
 | Picked an acceptable engineer | 100% | 100% |
