@@ -195,6 +195,3 @@ Dockerfile render.yaml .github/workflows/ci.yml
 - The evaluation sets are small (96, 48 and 16 tickets) and share one author; real tickets should be replayed in shadow mode before launch.
 - The Graph integration is tested against a mock tenant and mocked HTTP responses; the first real connection should use dry-run mode.
 
-## License
-
-MIT. See [LICENSE](LICENSE).
